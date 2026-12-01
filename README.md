@@ -2,7 +2,7 @@
 
 **Can a better heatsink keep a 3D printer's hotend cool enough on a hot day?**
 
-This project rebuilds the hotend of a Bambu Lab X2D / P2S 3D printer in CAD, simulates how heat and air move through it with Ansys Fluent, and tests two improved designs. It was a course project for *Computer-Aided Mechanical Engineering Design (2103306)*, Chulalongkorn University.
+This project rebuilds the hotend of a Bambu Lab X2D / P2S 3D printer in CAD, simulates how heat and air move through it with Ansys Fluent, and tests three improved designs. It was a course project for *Computer-Aided Mechanical Engineering Design (2103306)*, Chulalongkorn University.
 
 ![Labelled parts of the hotend, fan and air duct](diagram/hotend_components_diagram.png)
 
@@ -12,6 +12,7 @@ This project rebuilds the hotend of a Bambu Lab X2D / P2S 3D printer in CAD, sim
 - **Stock hotend:** about **57.7 °C**, so it **fails** the target.
 - **Design 1** (heat break made of titanium instead of stainless steel): **50.8 °C**, an improvement of about 7 °C, but still just over the target.
 - **Design 2** (titanium heat break plus a new heatsink with more, thinner fins): **49.96 °C**, a **borderline pass**. The margin is smaller than the simulation's uncertainty (about ±0.8 °C).
+- **Design 3** (titanium heat break plus a pin-fin heatsink, like a cross-cut PC chipset cooler): **50.8 °C**. No better than Design 1, because the air still flows along the layers and barely uses the new slots.
 - **Main lesson:** Most of the heat resistance sits in the thin heat break tube, not in the fins. A better heat break material helped about 9× more than better fins.
 
 ## Results
@@ -20,17 +21,19 @@ This project rebuilds the hotend of a Bambu Lab X2D / P2S 3D printer in CAD, sim
 |---|---|:---:|:---:|:---:|:---:|
 | Stock | – | 57.69 | 57.75 | 2.88 | ✗ |
 | Design 1 | Titanium heat break | 50.81 | 50.02 | 1.06 | ✗ (just over) |
-| Design 2 | Titanium heat break + new fins | **49.96** | **49.21** | 1.07 | ✓ (borderline) |
+| Design 2 | Titanium heat break + thinner, more fins | **49.96** | **49.21** | 1.07 | ✓ (borderline) |
+| Design 3 | Titanium heat break + pin fins | 50.80 | 50.09 | 1.06 | ✗ (just over) |
 
-All three cases use a 45 °C ambient, a 220 °C nozzle and the same fan.
+All four cases use a 45 °C ambient, a 220 °C nozzle and the same fan.
 
 <p>
-<img src="images/stock_temperature.png" width="32%" alt="Stock temperature">
-<img src="images/design1_temperature.png" width="32%" alt="Design 1 temperature">
-<img src="images/design2_temperature.png" width="32%" alt="Design 2 temperature">
+<img src="images/stock_temperature.png" width="49%" alt="Stock temperature">
+<img src="images/design1_temperature.png" width="49%" alt="Design 1 temperature">
+<img src="images/design2_temperature.png" width="49%" alt="Design 2 temperature">
+<img src="images/design3_temperature.png" width="49%" alt="Design 3 temperature">
 </p>
 
-*Temperature on the parts, from left: Stock, Design 1, Design 2. The colour scale is 45–60 °C; the nozzle (220 °C) is off the scale, so it shows dark red. Cooler colours mean the design is working.*
+*Temperature on the parts. Top row: Stock, Design 1. Bottom row: Design 2, Design 3. The colour scale is 45–60 °C; the nozzle (220 °C) is off the scale, so it shows dark red. Cooler colours mean the design is working.*
 
 ## Background: what's inside a hotend
 
@@ -93,7 +96,7 @@ Small details make the mesh much heavier without changing the result, so these w
 - Thermal resistance can be thought of as "how hard it is for heat to get through". The heat break's resistance is about **56 K/W**. The heatsink-to-air resistance is only about **4.4 K/W**.
 - So the heat break controls about 93 % of the total resistance. **Bigger fins can only fix the small part.** Letting less heat into the heatsink in the first place fixes the big part.
 
-## The two improved designs
+## The three improved designs
 
 **Design 1: titanium heat break.** Same shape as stock, but the heat break is Ti-6Al-4V titanium. It conducts heat about 2.4× worse than stainless steel. The heat reaching the heatsink drops from 2.88 W to 1.06 W.
 
@@ -109,12 +112,27 @@ Small details make the mesh much heavier without changing the result, so these w
 
 *Left: the Design 2 heatsink. Right: air speed through its fins.*
 
+**Design 3: titanium heat break plus a pin-fin heatsink.** This is the style of cross-cut aluminium cooler used on computer chips. It has the same space, the same fan and the same titanium heat break as Design 2.
+- **Pins:** 5 layers of 1.0 mm plates are cut across by 6 slots, each 1.0 mm wide. Every layer becomes a row of 7 rectangular pins, 1.64 × 1.0 mm in cross-section.
+- **Bottom fingers:** they are cut the same way, so they become hanging pins.
+- **Kept solid:** the centre spine, base and top plate, which carry the heat.
+- **Size:** fin area is 5,280 mm². That is 14 % more than stock but 12 % less than Design 2, with 11 % less aluminium than Design 2.
+
+<p>
+<img src="images/design3_heatsink.png" width="38%" alt="Design 3 pin-fin heatsink">
+<img src="images/design3_velocity.png" width="60%" alt="Design 3 air speed between the pins">
+</p>
+
+*Left: the Design 3 heatsink. Right: air speed on a slice through the pins (fan on the right, air flowing left).*
+
+**Why the pins didn't win:** pin fins work well when air can flow around each pin from many directions, like a chip cooler with a fan blowing down onto it. Here, the duct pushes air sideways along the layers. The air races through the horizontal gaps (the bright streaks), while the new vertical slots sit mostly in still air. So cutting the slots removed metal and surface area but added little cooling. Design 3 ends up level with Design 1 (50.8 °C) and about 0.8 °C warmer than Design 2. That gap is about the size of the mesh uncertainty, so the two are close, but Design 2 is still the best of the three.
+
 ## How much can we trust the numbers?
 
 | Check | Result |
 |---|---|
 | Solver convergence | Residuals dropped about 4 orders of magnitude. Temperatures changed by less than 0.0001 °C over the last 50 iterations. |
-| Mass and energy balance | Errors below 0.01 %. Air in equals air out, and heat in equals heat out. |
+| Mass and energy balance | Errors below 0.02 % in every case. Air in equals air out, and heat in equals heat out. |
 | Mesh study (Design 2: 278k / 441k / 783k cells) | 50.09 / 49.96 / 50.73 °C. The results bounce around rather than settling steadily, so the uncertainty is about **±0.8 °C**. |
 | Turbulence model (SST vs laminar) | A difference of only 0.17 °C. |
 
@@ -145,7 +163,7 @@ Design 2 is only 0.04 °C under the limit, and the finest mesh puts it slightly 
 | `Hotend_Cooling_Report.pdf` / `.docx` | Full course report (in Thai) |
 
 **To reproduce:** you need Fusion 360, Ansys Fluent 2026 R1 (Student is enough) and Python with `ansys-fluent-core`.
-1. Build the CFD geometry with `cfd/cfd_geometry_fusion.py` (stock) or `cfd/cfd_geometry_d2.py` (Design 2).
+1. Build the CFD geometry with `cfd/cfd_geometry_fusion.py` (stock), `cfd/cfd_geometry_d2.py` (Design 2) or `cfd/cfd_geometry_d3.py` (Design 3).
 2. Mesh it with `cfd/mesh_wtm.py`.
 3. Run `cfd/setup_case.py`.
 4. Run `cfd/run_case.py`.
