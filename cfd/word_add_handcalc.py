@@ -171,6 +171,11 @@ def table(prev, title, rows):
     tb.Range.Font.Underline = 0                                     # cells inherited the heading's underline
     for c in tb.Range.Cells:
         sub_in(c.Range)
+        for i, ch in enumerate(c.Range.Text):      # TH SarabunPSK has no Greek: η showed as a box on screen
+            if 0x370 <= ord(ch) <= 0x3FF:
+                g = w.doc.Range(c.Range.Start + i, c.Range.Start + i + 1)
+                g.Font.Name = g.Font.NameBi = "Calibri"
+                g.Font.Size = g.Font.SizeBi = round(g.Font.Size * 0.75 * 2) / 2      # Calibri looks bigger at the same pt
     intact("table " + title)
     return tail
 
